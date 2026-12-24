@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Emberwild — 6 Zones · 14 Quests · 12 Folk &amp; Beasts · 7 Treasures</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#2a1a0c; font-family: Georgia, 'Times New Roman', serif; color:#fff7e0; }
+  #game { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  .hidden { display:none !important; }
+  button { font-family:inherit; cursor:pointer; border:2px solid #7a4a16; background:linear-gradient(#ffe9a8,#f4b942); color:#4a2703;
+    border-radius:12px; padding:10px 18px; font-size:17px; font-weight:bold; box-shadow:0 3px 0 #7a4a16; }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 #7a4a16; }
+  button.ghost { background:rgba(58,32,8,.88); color:#ffe9a8; border-color:#f4b942; box-shadow:none; }
+  button.sel { background:linear-gradient(#7fe3d0,#1d9e8c); color:#04332c; border-color:#04332c; }
+  /* ---------- HUD ---------- */
+  #hud { position:fixed; top:0; left:0; right:0; display:flex; gap:8px; align-items:flex-start; padding:8px; pointer-events:none; z-index:5; }
+  #questCard { background:rgba(43,24,6,.9); border:2px solid #f4b942; border-radius:14px; padding:8px 12px; max-width:min(430px,58vw); pointer-events:auto; }
+  #questCard .qtag { font-size:11px; letter-spacing:2px; color:#7fe3d0; font-weight:bold; }
+  #questTitle { font-size:18px; font-weight:bold; color:#ffe9a8; line-height:1.15; }
+  #questText { font-size:14px; color:#fff3d0; line-height:1.25; }
+  #questBarWrap { height:8px; background:#4a2703; border-radius:5px; margin-top:6px; overflow:hidden; }
+  #questBar { height:100%; width:0%; background:linear-gradient(90deg,#f4b942,#7fe3d0); transition:width .3s; }
+  #hudRight { margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:6px; pointer-events:auto; }
+  #mini { width:132px; height:99px; border:2px solid #f4b942; border-radius:12px; background:#e8cf96; }
+  #stats { background:rgba(43,24,6,.9); border:2px solid #7a4a16; border-radius:12px; padding:6px 10px; font-size:14px; text-align:right; line-height:1.35; }
+  #staminaWrap { width:132px; height:9px; background:#4a2703; border-radius:5px; overflow:hidden; border:1px solid #7a4a16; }
+  #stamina { height:100%; width:100%; background:linear-gradient(90deg,#ff8c42,#ffd166); }
+  #toast { position:fixed; left:50%; bottom:118px; transform:translateX(-50%); background:rgba(43,24,6,.94); border:2px solid #7fe3d0;
+    color:#eafffa; border-radius:14px; padding:9px 16px; font-size:16px; font-weight:bold; z-index:6; max-width:92vw; text-align:center; pointer-events:none; }
+  #zoneBanner { position:fixed; top:17%; left:50%; transform:translateX(-50%); text-align:center; z-index:4; pointer-events:none;
+    text-shadow:0 2px 10px #000,0 0 26px rgba(0,0,0,.7); }
+  #zoneBanner .z1 { font-size:13px; letter-spacing:4px; color:#7fe3d0; font-weight:bold; }
+  #zoneBanner .z2 { font-size:clamp(26px,5vw,44px); font-weight:bold; color:#fff7e0; }
+  /* ---------- touch controls ---------- */
+  #stick { position:fixed; left:16px; bottom:16px; width:118px; height:118px; border-radius:50%; z-index:5;
+    background:rgba(43,24,6,.45); border:2px solid rgba(255,233,168,.65); touch-action:none; }
+  #knob { position:absolute; left:50%; top:50%; width:50px; height:50px; border-radius:50%; transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%,#ffe9a8,#d98a1f); border:2px solid #7a4a16; }
+  #actions { position:fixed; right:14px; bottom:14px; display:grid; grid-template-columns:1fr 1fr; gap:8px; z-index:5; }
+  #actions button { padding:13px 10px; font-size:15px; min-width:86px; }
+  #btnInteract { grid-column:span 2; background:linear-gradient(#7fe3d0,#1d9e8c); color:#04332c; border-color:#04332c; font-size:17px; }
+  /* ---------- panels ---------- */
+  .veil { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:12px;
+    background:radial-gradient(ellipse at 50% 35%, rgba(60,30,4,.25), rgba(20,10,2,.72)); }
+  .parchment { background:linear-gradient(160deg,#f7e3ae,#eecf8a 60%,#e2b96a); color:#4a2703; border:3px solid #7a4a16; border-radius:20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.65), inset 0 0 60px rgba(160,100,20,.35); padding:20px 24px; max-width:640px; width:100%;
+    max-height:94dvh; overflow-y:auto; text-align:center; }
+  .parchment h1 { margin:2px 0 0; font-size:clamp(38px,8vw,62px); letter-spacing:3px; color:#8a3b08; text-shadow:0 2px 0 #ffe9a8; }
+  .parchment h2 { margin:4px 0 8px; font-size:clamp(19px,3.4vw,25px); color:#0d6e5f; }
+  .counts { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:12px 0; }
+  .counts span { background:#4a2703; color:#ffe9a8; border-radius:999px; padding:6px 13px; font-size:14px; font-weight:bold; }
+  .counts span b { color:#7fe3d0; }
+  .story { font-size:16px; line-height:1.45; margin:8px 4px; }
+  .diffRow { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:10px 0 4px; }
+  .diffRow button { font-size:15px; padding:9px 13px; }
+  .keys { font-size:13.5px; color:#6b3d0d; margin-top:12px; line-height:1.5; }
+  #btnStart { font-size:22px; padding:14px 42px; margin-top:12px; border-radius:16px; }
+  #bestLine { font-size:14px; color:#0d6e5f; font-weight:bold; min-height:18px; }
+  /* dialogue */
+  #dialog { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:min(620px,94vw); z-index:9;
+    background:linear-gradient(160deg,#f7e3ae,#eecf8a); color:#4a2703; border:3px solid #7a4a16; border-radius:18px;
+    padding:14px 18px 12px; box-shadow:0 14px 40px rgba(0,0,0,.6); }
+  #dialogName { font-size:19px; font-weight:bold; color:#8a3b08; }
+  #dialogRole { font-size:13px; color:#0d6e5f; font-weight:bold; letter-spacing:1px; }
+  #dialogText { font-size:17px; line-height:1.45; margin:7px 0 10px; }
+  #dialog button { float:right; }
+  /* map */
+  #mapVeil .parchment { max-width:920px; padding:14px; }
+  #bigmap { width:min(100%, calc((100dvh - 248px) * 1.4359)); height:auto; margin:0 auto; border:2px solid #7a4a16; border-radius:14px; display:block; background:#e8cf96; }
+  #mapLegend { font-size:14px; margin:9px 2px 4px; line-height:1.5; }
+  .rowBtns { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  #status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media (max-width:560px) {
+    #mini { width:96px; height:72px; } #staminaWrap { width:96px; }
+    #questCard { max-width:56vw; padding:6px 9px; } #questTitle { font-size:15px; } #questText { font-size:12.5px; }
+    #stats { font-size:12px; padding:4px 8px; }
+    #stick { width:100px; height:100px; left:10px; bottom:10px; }
+    #actions button { min-width:74px; padding:11px 6px; font-size:13.5px; }
+    #toast { bottom:150px; font-size:14px; }
+    .parchment { padding:14px 15px; } .story { font-size:14.5px; }
+  }
+  @media (max-height:560px) { .parchment h1 { font-size:34px; } .story { display:none; } }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Emberwild open world: cross six zones, follow fourteen quests, gather seven treasures"></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+
+<div id="hud" class="hidden">
+  <div id="questCard">
+    <div class="qtag" id="questTag">QUEST 1 / 14</div>
+    <div id="questTitle">—</div>
+    <div id="questText">—</div>
+    <div id="questBarWrap"><div id="questBar"></div></div>
+  </div>
+  <div id="hudRight">
+    <canvas id="mini" width="264" height="198" aria-label="Minimap"></canvas>
+    <div id="stats">☀ <span id="clock">Morning</span> · <span id="weather">Clear</span><br>
+      ◆ <span id="score">0</span> pts · 🎒 <span id="bag">0</span> treasures</div>
+    <div id="staminaWrap"><div id="stamina"></div></div>
+  </div>
+</div>
+<div id="zoneBanner" class="hidden"><div class="z1">NOW ENTERING</div><div class="z2" id="zoneName">Amber Savanna</div></div>
+<div id="toast" class="hidden"></div>
+
+<div id="stick" class="hidden"><div id="knob"></div></div>
+<div id="actions" class="hidden">
+  <button id="btnInteract" type="button">✦ Talk / Use</button>
+  <button id="btnMap" type="button">🗺 Map</button>
+  <button id="btnRide" type="button">🐎 Ride</button>
+  <button id="btnSound" type="button">🔊 Sound</button>
+  <button id="btnPause" type="button">⏸ Pause</button>
+</div>
+
+<div id="dialog" class="hidden">
+  <div id="dialogName">Elder Mara</div><div id="dialogRole">KEEPER OF EMBER VILLAGE</div>
+  <div id="dialogText">…</div>
+  <button id="btnDialogNext" type="button">Continue ▸</button>
+</div>
+
+<div id="titleVeil" class="veil">
+  <div class="parchment">
+    <div style="letter-spacing:5px;font-weight:bold;color:#0d6e5f">✦ THE AMBER ROADS ✦</div>
+    <h1>EMBERWILD</h1>
+    <h2>Relight the Crown Beacon across a sun-baked open world</h2>
+    <div class="counts">
+      <span><b>6</b> zones</span><span><b>14</b> chained quests</span><span><b>12</b> folk &amp; beasts</span>
+      <span><b>7</b> treasure kinds</span><span>🗺 map + minimap</span><span>☀ day cycle &amp; weather</span>
+    </div>
+    <p class="story">Walk or ride your sunstrider from Ember Village, over teal rivers and red mesas,
+      through salt flats to the Ember Oasis. Help the folk, gather what each land offers,
+      and carry the ember shards home to the Crown Beacon.</p>
+    <div class="diffRow" id="diffRow">
+      <button type="button" data-diff="0" class="sel">🌿 Wanderer · easy</button>
+      <button type="button" data-diff="1">🥾 Trailhand</button>
+      <button type="button" data-diff="2">🔥 Sunscorched</button>
+    </div>
+    <div id="bestLine"></div>
+    <button id="btnStart" type="button">▶ Begin the Crossing</button>
+    <div class="rowBtns"><button id="btnContinue" type="button" class="ghost hidden">Continue saved crossing</button></div>
+    <p class="keys">Move <b>WASD / arrows / drag stick</b> · Talk &amp; use <b>E</b> · Ride <b>R</b> · Map <b>M</b> · Sprint <b>Shift</b> · Pause <b>P</b><br>
+      Follow the golden route and the ✦ quest marker. Rivers slow you — use the bridges!</p>
+  </div>
+</div>
+
+<div id="mapVeil" class="veil hidden">
+  <div class="parchment">
+    <h2 style="margin:0">🗺 The Amber Roads — World Map</h2>
+    <canvas id="bigmap" width="1120" height="780"></canvas>
+    <div id="mapLegend">✦ golden star = current quest · ● white dot = you · dotted line = the Amber Road ·
+      amber savanna · teal riverlands · green acacia grove · red mesa · white salt flats · ember oasis</div>
+    <div class="rowBtns"><button id="btnCloseMap" type="button">Close map ✕</button></div>
+  </div>
+</div>
+
+<div id="pauseVeil" class="veil hidden">
+  <div class="parchment">
+    <h1 style="font-size:40px">Paused</h1>
+    <p class="story" id="pauseStats">—</p>
+    <div class="rowBtns">
+      <button id="btnResume" type="button">▶ Resume</button>
+      <button id="btnRestart" type="button" class="ghost">↻ Restart crossing</button>
+      <button id="btnToTitle" type="button" class="ghost">Title screen</button>
+    </div>
+  </div>
+</div>
+
+<div id="endVeil" class="veil hidden">
+  <div class="parchment">
+    <div style="font-size:52px">🔥👑🔥</div>
+    <h1 style="font-size:44px">THE CROWN BURNS AGAIN</h1>
+    <p class="story" id="endText">—</p>
+    <div class="counts" id="endCounts"></div>
+    <div class="rowBtns">
+      <button id="btnKeepExploring" type="button">Keep exploring ✦</button>
+      <button id="btnPlayAgain" type="button" class="ghost">↻ New crossing</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
