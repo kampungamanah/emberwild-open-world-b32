@@ -27,6 +27,15 @@ through white salt flats to the Ember Oasis — and relight the Crown Beacon.
 - **Save / best progress** — auto-save with Continue on the title screen, plus a
   persistent best-quests / best-score line
 
+## A judge's first minute
+
+Title screen shows the counts and Wanderer difficulty; one tap starts in
+Ember Village beside Elder Mara with Quest 1 on the HUD, the minimap live,
+and the dotted Amber Road leading north. Talk (E / Talk button) advances
+the chain; the Sunstrider waits nearby for the ride quests; M opens the
+parchment map with all six zones named. Every control on screen works on
+phone portrait and desktop, and progress auto-saves between visits.
+
 ## How to play
 
 Open `game/index.html` via any static server (or `node serve.ts` if present).
