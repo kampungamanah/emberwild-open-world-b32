@@ -45,6 +45,17 @@ controls (joystick + Talk/Map/Ride/Sound/Pause buttons) work on phones too.
 Follow the dotted Amber Road and the ✦ quest marker; rivers slow you down,
 bridges are kinder; sunfruit and rest restore stamina under the midday sun.
 
+### Stuck? 10-second recovery
+
+1. Look at the screen-edge arrow — it always points to the current quest
+   target and shows the distance in metres.
+2. Press **M** (or Map) — the golden ✦ star on the parchment map is that
+   same target; named folk and landmarks are marked too.
+3. If the quest names a person, walk up and press **E** (or Talk / Use);
+   gather quests complete by walking over the glowing treasures.
+4. Crossing water slowly? Use a bridge, or press **R** near the Sunstrider
+   to ride — riding is faster and kinder on stamina in the midday heat.
+
 ## Layout
 
 - `game/` — the playable game, plain static files, no network, no build step
